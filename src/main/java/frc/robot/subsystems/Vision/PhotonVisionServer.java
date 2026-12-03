@@ -1,16 +1,14 @@
 package frc.robot.subsystems.Vision;
 
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.apriltag.AprilTagFields;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Transform3d;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.photonvision.PhotonCamera;
 import org.photonvision.targeting.PhotonPipelineResult;
 import org.photonvision.targeting.PhotonTrackedTarget;
-import org.photonvision.PhotonUtils;
+
+import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.wpilibj.GenericHID.RumbleType;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 
 
@@ -19,7 +17,7 @@ public class PhotonVisionServer extends SubsystemBase implements IVision {
     PhotonCamera camera;
     int tagID;
 
-    String taginfomationTosmartDashboard; // 
+    String taginfomationTosmartDashboardString; // 
     
 
     public  PhotonVisionServer() {
@@ -29,11 +27,11 @@ public class PhotonVisionServer extends SubsystemBase implements IVision {
 
     }
 
-    public PhotonTrackedTarget getTagID(int tagID, PhotonPipelineResult result ) { // IDetection type in old // Look for photonUtils
+    public Void getTagID(int tagID, PhotonPipelineResult result ) { // IDetection type in old // Look for photonUtils
         // looks through targtes litds
         for (int i = 0; i < result.getTargets().size(); i++) {
             if(result.getTargets().get(i).getFiducialId() == tagID) {
-                return result.getTargets().get(i);
+                // return result.getTargets().get(i);
             }
         }
         return null;
@@ -48,10 +46,12 @@ public class PhotonVisionServer extends SubsystemBase implements IVision {
         if (result.hasTargets()) {
             PhotonTrackedTarget bestTarget = result.getBestTarget();
             tagID = bestTarget.getFiducialId();
-            taginfomationTosmartDashboard = bestTarget.toString();
+            taginfomationTosmartDashboardString = bestTarget.toString();
             // You can also get other information about the target here
         }
-    }
+    }    
+
+
     public void calculatePosition(PhotonTrackedTarget target) {
         Transform3d cameraToRobot;// place holder //TODO remove place holder
         // AprilTagFieldLayout aprilTagFieldLayout = AprilTagFieldLayout.loadFromResource(AprilTagFields.);
@@ -68,12 +68,18 @@ public class PhotonVisionServer extends SubsystemBase implements IVision {
         SmartDashboard.putBoolean("Has Targets vision photon", hasTargets);
         if (hasTargets) {
             PhotonTrackedTarget bestTarget = results.getBestTarget();
-            tagID = bestTarget.getFiducialId();
-            taginfomationTosmartDashboard = bestTarget.toString();
+            var multiTag = results.getMultiTagResult();
+            // tagID = bestTarget.getFiducialId();
+            taginfomationTosmartDashboardString = multiTag.toString();
+            // System.out.print(bestTarget);
         // // if (!hasTargets) {
         // //     return;
             SmartDashboard.putNumber("atagID Photon", tagID);
-            System.out.println(taginfomationTosmartDashboard);
+            System.out.println(taginfomationTosmartDashboardString);
+            // m_controller.setRumble(RumbleType.kBothRumble, .6);
+    
+  
+
         }    
             
 
