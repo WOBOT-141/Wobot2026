@@ -5,7 +5,6 @@ import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.lib.XYVector;
-import frc.robot.Constants.WheelConstants;
 
 public class Drivetrain extends SubsystemBase {
 
@@ -41,7 +40,7 @@ public class Drivetrain extends SubsystemBase {
       rotY = 0;
     }
 
-    // SmartDashboard.putNumber("translation Speed", translationSpeed_perc);
+     SmartDashboard.putNumber("TRANSLATION SPEED", translationSpeed_perc);
     // SmartDashboard.putNumber("translation Angle", translationAngle_deg);
     // SmartDashboard.putNumber("Rotational Speed", rotationalSpeed_perc);
 
@@ -85,6 +84,7 @@ public class Drivetrain extends SubsystemBase {
       if (resultSpeed_perc > normalizingFactor) {
         normalizingFactor = resultSpeed_perc;
       }
+      SmartDashboard.putNumber("DRIVETRAIN WHEEL"+ Integer.toString(i)+" OUTPUT (%)", resultSpeed_perc);
     }
 
     for (int i = 0; i < _wheels.length; i++) {
@@ -98,7 +98,9 @@ public class Drivetrain extends SubsystemBase {
       var outputState = _wheels[i].bestAngle(inputState);
       _wheels[i].setAngle(outputState.angle.getDegrees());
       _wheels[i].setSpeed(outputState.speedMetersPerSecond);
+       SmartDashboard.putNumber("DRIVETRAIN WHEEL" + Integer.toString(i)+" OUTPUT (MPS)", outputState.speedMetersPerSecond);
     }
+   
   }
 
   public boolean failedNaNcheck(double translationAngle_deg, double translationSpeed_perc, double rotationalSpeed_perc) {
