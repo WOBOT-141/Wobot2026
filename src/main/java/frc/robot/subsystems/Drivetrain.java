@@ -1,6 +1,7 @@
 package frc.robot.subsystems;
 
 import java.util.ArrayList;
+import java.util.function.Supplier;
 
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
@@ -26,6 +27,8 @@ import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.networktables.StructPublisher;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.smartdashboard.Field2d;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.lib.XYVector;
 import frc.robot.Constants;
@@ -34,6 +37,7 @@ import frc.robot.Constants.DriveConstants;
 import frc.robot.Constants.RotateVisionConstants;
 import frc.robot.Constants.VisionServerConstants;
 import frc.robot.Util.HubConstants;
+import frc.robot.commands.DriveCommands.DriveToPose;
 import frc.robot.subsystems.Vision.VisionServer;
 
 public class Drivetrain extends SubsystemBase {
@@ -56,6 +60,7 @@ public class Drivetrain extends SubsystemBase {
 
   private Pose2d lastPose = new Pose2d();
   private double restAngle_deg;
+  private final Field2d m_field = new Field2d();
 
   @AutoLogOutput
   public int counter = 0;
@@ -96,7 +101,7 @@ public class Drivetrain extends SubsystemBase {
                 () -> getPose(), // Robot pose supplier
                 this::resetPose, // Method to reset odometry (will be called if your auto has a starting pose)
                 () -> getCurrentSpeeds(), // ChassisSpeeds supplier. MUST BE ROBOT RELATIVE
-                (speeds) -> runVelocity(speeds), // Method that will drive the robot given ROBOT RELATIVE
+                (speeds, feedforwards) -> runVelocity(speeds), // Method that will drive the robot given ROBOT RELATIVE
                                                                // ChassisSpeeds. Also optionally outputs individual
                                                                // module feedforwards
                 new PPHolonomicDriveController( // PPHolonomicController is the built in path following controller for
@@ -186,7 +191,8 @@ public class Drivetrain extends SubsystemBase {
       XYVector translationVector = getTranslationVector(translationSpeed_perc, translationAngle_deg);
       double rotationAngle = getRotationAngle(deltaX, deltaY, translationAngle_deg, rotationalSpeed_perc);
       XYVector rotationVector = getRotationVector(rotationAngle, rotationalSpeed_perc, deltaX, deltaY);
-      XYVector resultXY = new XYVector(translationVector.X + rotationVector.X, translationVector.Y + rotationVector.Y);
+      XYVector resultXY = new XYVector(translationVector.Y + rotationVector.Y, translationVector.X + rotationVector.X);
+      
 
       double resultSpeed_perc = Math.sqrt(Math.pow(resultXY.Y, 2) + Math.pow(resultXY.X, 2)); //This number also changes robot speed
 
@@ -199,7 +205,12 @@ public class Drivetrain extends SubsystemBase {
       if (resultSpeed_perc > normalizingFactor) {
         normalizingFactor = resultSpeed_perc;
       }
+
+      SmartDashboard.putNumber("translationVector.X", translationVector.X);
+      SmartDashboard.putNumber("translationVector.Y", translationVector.Y);
+      SmartDashboard.putNumber("resultDeg", resultAngle_deg);
     }
+
 
     for (int i = 0; i < _wheels.length; i++) {
 
@@ -211,12 +222,7 @@ public class Drivetrain extends SubsystemBase {
           Rotation2d.fromDegrees(calcWheelAngle_deg[i]));
       var outputState = _wheels[i].bestAngle(inputState);
       _wheels[i].setAngle(outputState.angle.getDegrees());
-      if (i == 2){
-        _wheels[i].setSpeed(outputState.speedMetersPerSecond);
-      } else {
       _wheels[i].setSpeed(outputState.speedMetersPerSecond);
-    }
-
     }
   }
 
@@ -261,9 +267,7 @@ public class Drivetrain extends SubsystemBase {
   }
 
   public double getResultAngle(XYVector resultXY) {
-    double resultAngle_deg = Math.toDegrees(Math.atan2(resultXY.Y, resultXY.X));
-    resultAngle_deg = -(90 - resultAngle_deg);
-
+    double resultAngle_deg = Math.toDegrees(Math.atan2(resultXY.X, resultXY.Y));
     if (resultXY.Y == 0 && resultXY.X == 0) {
       resultAngle_deg = restAngle_deg;
     } else {
@@ -274,8 +278,8 @@ public class Drivetrain extends SubsystemBase {
 
   public XYVector getRotationVector(double rotationAngle_deg, double rotationalSpeed_perc, double deltaX,
       double deltaY) {
-    double rotationalspeedY = Math.cos(Math.toRadians(rotationAngle_deg)) * Math.abs(rotationalSpeed_perc);
-    double rotationalspeedX = Math.sin(Math.toRadians(rotationAngle_deg)) * Math.abs(rotationalSpeed_perc);
+    double rotationalspeedY = Math.sin(Math.toRadians(rotationAngle_deg)) * Math.abs(rotationalSpeed_perc);
+    double rotationalspeedX = Math.cos(Math.toRadians(rotationAngle_deg)) * Math.abs(rotationalSpeed_perc);
     if (deltaX == 0 && deltaY == 0) {
       rotationalspeedX = 0;
       rotationalspeedY = 0;
@@ -284,8 +288,8 @@ public class Drivetrain extends SubsystemBase {
   }
 
   public XYVector getTranslationVector(double translationSpeed_perc, double translationAngle_deg) {
-    double linDeltaY = Math.cos(Math.toRadians(translationAngle_deg)) * translationSpeed_perc;
-    double linDeltaX = Math.sin(Math.toRadians(translationAngle_deg)) * translationSpeed_perc;
+    double linDeltaY = Math.sin(Math.toRadians(translationAngle_deg)) * translationSpeed_perc;
+    double linDeltaX = Math.cos(Math.toRadians(translationAngle_deg)) * translationSpeed_perc;
     return new XYVector(linDeltaX, linDeltaY);
   }
 
@@ -309,21 +313,20 @@ public class Drivetrain extends SubsystemBase {
       // should be the translation angle
       alpha = translationAngle_deg;
     } else {
-      // Otherwise use atan2 of delta X and delta Y to find angle
-      alpha = Math.toDegrees(Math.atan2(deltaX, deltaY));
+      // Otherwise use atan2 of delta X and delta Y to find angle -- Uses this for current drivetrain
+      alpha = Math.toDegrees(Math.atan2(deltaY, deltaX));
     }
 
     if (rotationalSpeed_perc > 0) {
-      // If rotating clockwise add 90 to alpha to get angle
-      RotationAngle_deg = alpha + 90;
-    } else if (rotationalSpeed_perc < 0) {
-      // If rotating counter clockwise subtract 90 from alpha to get angle
+      // If rotating clockwise subtract 90 to alpha to get angle
       RotationAngle_deg = alpha - 90;
+    } else if (rotationalSpeed_perc < 0) {
+      // If rotating counter clockwise add 90 from alpha to get angle
+      RotationAngle_deg = alpha + 90;
     }
 
     return RotationAngle_deg;
   }
-
   @Override
   public void periodic() {
     rawGyroRotation = m_gyro.getRotationAs2d();
@@ -399,6 +402,9 @@ public class Drivetrain extends SubsystemBase {
         Logger.recordOutput("leftface", HubConstants.getLeftFace());
         Logger.recordOutput("frontface", HubConstants.getNearFace());
         Logger.recordOutput("backface", HubConstants.getFarFace());
+        SmartDashboard.putData("FRC field", m_field);
+        m_field.setRobotPose(lastPose);
+
   }
   
   public Translation2d[] getWheelPositions() {
@@ -412,7 +418,7 @@ public class Drivetrain extends SubsystemBase {
   public SwerveModuleState[] getModuleStates() {
         SwerveModuleState[] states = new SwerveModuleState[_wheels.length];
         for (int i = 0; i < _wheels.length; i++) {
-            double speedMetersPerSecond = Units.inchesToMeters(_wheels[i].getEncoderDistance()) / 0.02; //TODO check
+            double speedMetersPerSecond = Units.inchesToMeters(_wheels[i].getEncoderDistance()) / 0.04; //TODO check
             Rotation2d angle = Rotation2d.fromDegrees(_wheels[i].getAbsoluteEncoderAngle_deg());
             states[i] = new SwerveModuleState(speedMetersPerSecond, angle);
         }
