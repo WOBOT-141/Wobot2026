@@ -27,11 +27,11 @@ public class Drivetrain extends SubsystemBase {
   }
 
   public void driveWithoutGyro(double translationAngle_deg, double translationSpeed_perc, double rotationalSpeed_perc) {
-    driveWithoutGyro(translationAngle_deg, translationSpeed_perc, rotationalSpeed_perc, 0, 0, false);
+    driveWithoutGyro(translationAngle_deg, translationSpeed_perc, rotationalSpeed_perc, 0, 0);
   }
 
   public void driveWithoutGyro(double translationAngle_deg, double translationSpeed_perc, double rotationalSpeed_perc,
-      double rotX, double rotY, boolean fromSticks) {
+      double rotX, double rotY) {
     if (m_isTipping && !m_climbing) {
       translationAngle_deg = m_tipDirection_deg;
       translationSpeed_perc = m_tipMagnitude / (m_tipThreshold * 2);
@@ -90,8 +90,8 @@ public class Drivetrain extends SubsystemBase {
     for (int i = 0; i < _wheels.length; i++) {
 
       double translation = calcWheelSpeed_perc[i] / normalizingFactor;
-      if (fromSticks)
-        translation *= 1.5; //This number changes scaling (robot speed)
+      //if (fromSticks)
+        //translation *= 1.5; //This number changes scaling (robot speed)
 
       var inputState = new SwerveModuleState(translation,
           Rotation2d.fromDegrees(calcWheelAngle_deg[i]));
@@ -117,18 +117,18 @@ public class Drivetrain extends SubsystemBase {
     return false;
   }
 
-  public void driveWithGyro(double translationAngle_deg, double translationSpeed_perc, double rotationalSpeed_perc,
+  /*public void driveWithGyro(double translationAngle_deg, double translationSpeed_perc, double rotationalSpeed_perc,
       double rotX, double rotY, boolean fromSticks) {
     // Field-oriented adjustment
     translationAngle_deg -= m_gyro.getRealGyroAngle();
     driveWithoutGyro(translationAngle_deg, translationSpeed_perc, rotationalSpeed_perc, rotX, rotY, fromSticks);
-  }
+  }*/
 
   public void driveWithGyro(double translationAngle_deg, double translationSpeed_perc, double rotationalSpeed_perc,
       double rotX, double rotY) {
     // Field-oriented adjustment
     translationAngle_deg -= m_gyro.getRealGyroAngle();
-    driveWithoutGyro(translationAngle_deg, translationSpeed_perc, rotationalSpeed_perc, rotX, rotY, false);
+    driveWithoutGyro(translationAngle_deg, translationSpeed_perc, rotationalSpeed_perc, rotX, rotY);
   }
 
   public void driveWithGyro(double translationAngle_deg, double translationSpeed_perc, double rotationalSpeed_perc) {
