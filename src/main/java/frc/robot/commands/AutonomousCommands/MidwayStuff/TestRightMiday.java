@@ -9,7 +9,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import frc.robot.commands.AimAtSpecificTag;
+// import frc.robot.commands.AimAtSpecificTag;
 import frc.robot.commands.AutonomousCommands.HoodResetter;
 import frc.robot.commands.AutonomousCommands.RotateByAngle;
 import frc.robot.commands.AutonomousCommands.StraightLineDrivePlus;
@@ -53,8 +53,8 @@ public class TestRightMiday extends SequentialCommandGroup {
                 // new RotateByAngle(drivetrain, 20, gyro,false))
             .andThen(
                 drive_for_tag)
-            .andThen(
-                new AimAtSpecificTag(11, 27, visionServer, shooter, gyro, aprilTagFilter, controller, drivetrain).withTimeout(1.5))
+            // .andThen(
+                // new AimAtSpecificTag(11, 27, visionServer, shooter, gyro, aprilTagFilter, controller, drivetrain).withTimeout(1.5))
     );
   }
 }
