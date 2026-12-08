@@ -98,7 +98,7 @@ public class Drivetrain extends SubsystemBase {
       var outputState = _wheels[i].bestAngle(inputState);
       _wheels[i].setAngle(outputState.angle.getDegrees());
       _wheels[i].setSpeed(outputState.speedMetersPerSecond);
-       SmartDashboard.putNumber("DRIVETRAIN WHEEL" + Integer.toString(i)+" OUTPUT (MPS)", outputState.speedMetersPerSecond);
+      // SmartDashboard.putNumber("DRIVETRAIN WHEEL" + Integer.toString(i)+" OUTPUT (MPS)", outputState.speedMetersPerSecond);
     }
    
   }
