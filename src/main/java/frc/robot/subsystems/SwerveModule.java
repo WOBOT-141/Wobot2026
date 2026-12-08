@@ -274,7 +274,7 @@ public class SwerveModule extends SubsystemBase {
 
     // steerMotorPosDebug();
     // absEncoderDebug();
-    // tractionMotorAMPDebug();
+    tractionMotorAMPDebug();
   }
 
   public void tractionMotorAMPDebug() {
