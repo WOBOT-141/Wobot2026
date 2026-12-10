@@ -6,10 +6,8 @@ import java.util.function.DoubleSupplier;
 import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
-import frc.robot.Constants;
 import frc.robot.Constants.OperatorConstants;
 import frc.robot.IBotSelector;
-import frc.robot.Constants.WheelConstants;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.IGyro;
 
@@ -75,7 +73,9 @@ public class StickCommand extends Command {
 
     /* ---------------- Read Controller ---------------- */
     double stickX_perc = m_driveXSupplier.getAsDouble();
+    SmartDashboard.putNumber("FLIGHT CONTROLLER X OUTPUT", stickX_perc);
     double stickY_perc = m_driveYSupplier.getAsDouble();
+    SmartDashboard.putNumber("FLIGHT CONTROLLER Y OUTPUT", stickY_perc);
     double stickRotate_perc = m_rotateSupplier.getAsDouble();
     double stickThrottle_perc = m_throttleSupplier.getAsDouble();
 
@@ -115,7 +115,9 @@ public class StickCommand extends Command {
     double yDist = m_isRotateCenter
         ? m_selectedBot.getDistToFront()
         : 0.0;
-
+    SmartDashboard.putNumber("TRANSLATION ANGLE", translationAngle_deg);
+    SmartDashboard.putNumber("TRANSLATION MAGNITUDE", translationMagnitude_perc);
+    SmartDashboard.putNumber("ROTATION MAGNITUDE", rotationalMagnitude_perc);
     m_drive.driveWithGyro(
         translationAngle_deg,
         translationMagnitude_perc,
@@ -153,8 +155,10 @@ public class StickCommand extends Command {
     double yPrime_perc = stickY_perc * Math.sqrt(1 - (Math.pow(stickX_perc, 2) / 2));
 
     double magnitude_perc = Math.sqrt(Math.pow(xPrime_perc, 2) + Math.pow(yPrime_perc, 2));
+    SmartDashboard.putNumber("TRANSLATION MAGNITUDE", magnitude_perc);
+    SmartDashboard.putNumber("TRANSLATION MAGNITUDE WITH THE GROSS HACK", magnitude_perc * 2);
     return magnitude_perc * 2; //TODO This is a gross hack. Figure out the real problem please
-  }
+    }
 
 
   private double calcTranslationAngle_deg(double stickX_perc, double stickY_perc) {
