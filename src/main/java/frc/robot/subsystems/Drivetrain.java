@@ -5,7 +5,6 @@ import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.lib.XYVector;
-import frc.robot.Constants.WheelConstants;
 
 public class Drivetrain extends SubsystemBase {
 
@@ -28,11 +27,11 @@ public class Drivetrain extends SubsystemBase {
   }
 
   public void driveWithoutGyro(double translationAngle_deg, double translationSpeed_perc, double rotationalSpeed_perc) {
-    driveWithoutGyro(translationAngle_deg, translationSpeed_perc, rotationalSpeed_perc, 0, 0, false);
+    driveWithoutGyro(translationAngle_deg, translationSpeed_perc, rotationalSpeed_perc, 0, 0);
   }
 
   public void driveWithoutGyro(double translationAngle_deg, double translationSpeed_perc, double rotationalSpeed_perc,
-      double rotX, double rotY, boolean fromSticks) {
+      double rotX, double rotY) {
     if (m_isTipping && !m_climbing) {
       translationAngle_deg = m_tipDirection_deg;
       translationSpeed_perc = m_tipMagnitude / (m_tipThreshold * 2);
@@ -41,7 +40,7 @@ public class Drivetrain extends SubsystemBase {
       rotY = 0;
     }
 
-    // SmartDashboard.putNumber("translation Speed", translationSpeed_perc);
+     SmartDashboard.putNumber("TRANSLATION SPEED", translationSpeed_perc);
     // SmartDashboard.putNumber("translation Angle", translationAngle_deg);
     // SmartDashboard.putNumber("Rotational Speed", rotationalSpeed_perc);
 
@@ -85,20 +84,23 @@ public class Drivetrain extends SubsystemBase {
       if (resultSpeed_perc > normalizingFactor) {
         normalizingFactor = resultSpeed_perc;
       }
+      SmartDashboard.putNumber("DRIVETRAIN WHEEL"+ Integer.toString(i)+" OUTPUT (%)", resultSpeed_perc);
     }
 
     for (int i = 0; i < _wheels.length; i++) {
 
       double translation = calcWheelSpeed_perc[i] / normalizingFactor;
-      if (fromSticks)
-        translation *= 1.5; //This number changes scaling (robot speed)
+      //if (fromSticks)
+        //translation *= 1.5; //This number changes scaling (robot speed)
 
       var inputState = new SwerveModuleState(translation,
           Rotation2d.fromDegrees(calcWheelAngle_deg[i]));
       var outputState = _wheels[i].bestAngle(inputState);
       _wheels[i].setAngle(outputState.angle.getDegrees());
       _wheels[i].setSpeed(outputState.speedMetersPerSecond);
+      // SmartDashboard.putNumber("DRIVETRAIN WHEEL" + Integer.toString(i)+" OUTPUT (MPS)", outputState.speedMetersPerSecond);
     }
+   
   }
 
   public boolean failedNaNcheck(double translationAngle_deg, double translationSpeed_perc, double rotationalSpeed_perc) {
@@ -115,18 +117,18 @@ public class Drivetrain extends SubsystemBase {
     return false;
   }
 
-  public void driveWithGyro(double translationAngle_deg, double translationSpeed_perc, double rotationalSpeed_perc,
+  /*public void driveWithGyro(double translationAngle_deg, double translationSpeed_perc, double rotationalSpeed_perc,
       double rotX, double rotY, boolean fromSticks) {
     // Field-oriented adjustment
     translationAngle_deg -= m_gyro.getRealGyroAngle();
     driveWithoutGyro(translationAngle_deg, translationSpeed_perc, rotationalSpeed_perc, rotX, rotY, fromSticks);
-  }
+  }*/
 
   public void driveWithGyro(double translationAngle_deg, double translationSpeed_perc, double rotationalSpeed_perc,
       double rotX, double rotY) {
     // Field-oriented adjustment
     translationAngle_deg -= m_gyro.getRealGyroAngle();
-    driveWithoutGyro(translationAngle_deg, translationSpeed_perc, rotationalSpeed_perc, rotX, rotY, false);
+    driveWithoutGyro(translationAngle_deg, translationSpeed_perc, rotationalSpeed_perc, rotX, rotY);
   }
 
   public void driveWithGyro(double translationAngle_deg, double translationSpeed_perc, double rotationalSpeed_perc) {

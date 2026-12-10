@@ -7,6 +7,7 @@ import edu.wpi.first.hal.FRCNetComm.tResourceType;
 
 import edu.wpi.first.hal.HAL;
 import edu.wpi.first.wpilibj.GenericHID;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.robot.commands.StickParameters.AxisParameters;
 import frc.robot.commands.StickParameters.IStickParameters;
 
@@ -143,7 +144,7 @@ public class SpektrumFlightController extends GenericHID {
       corrected = (axisInput - params.axisMid) / Math.abs(params.axisMin - params.axisMid);
     } else 
       return 0;
-
+    //SmartDashboard.putNumber("CORRECTED AXIS INPUT", corrected);
     return Math.min(Math.max(corrected, -1), 1);
   }
 
