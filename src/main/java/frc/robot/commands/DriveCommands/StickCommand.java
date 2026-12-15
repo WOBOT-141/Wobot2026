@@ -157,7 +157,7 @@ public class StickCommand extends Command {
     double magnitude_perc = Math.sqrt(Math.pow(xPrime_perc, 2) + Math.pow(yPrime_perc, 2));
     SmartDashboard.putNumber("TRANSLATION MAGNITUDE", magnitude_perc);
     SmartDashboard.putNumber("TRANSLATION MAGNITUDE WITH THE GROSS HACK", magnitude_perc * 2);
-    return magnitude_perc * 2; //TODO This is a gross hack. Figure out the real problem please
+    return magnitude_perc /*2*/; //TODO This is a gross hack. Figure out the real problem please
     }
 
 

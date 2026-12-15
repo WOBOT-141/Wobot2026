@@ -197,6 +197,7 @@ public class SwerveModule extends SubsystemBase {
 
   public double getSpeed() {
     SmartDashboard.putNumber("WHEEL VELOCITY", _wheelDriveEncoder.getVelocity());
+    //SmartDashboard.putNumber("COMMANDED VELOCITY", 1);//TODO change/print commanded velocity
     return _wheelDriveEncoder.getVelocity();
   }
 

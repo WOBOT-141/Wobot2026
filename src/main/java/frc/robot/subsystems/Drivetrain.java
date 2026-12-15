@@ -1,7 +1,10 @@
 package frc.robot.subsystems;
 
+import org.littletonrobotics.junction.Logger;
+
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.lib.XYVector;
@@ -98,7 +101,9 @@ public class Drivetrain extends SubsystemBase {
       var outputState = _wheels[i].bestAngle(inputState);
       _wheels[i].setAngle(outputState.angle.getDegrees());
       _wheels[i].setSpeed(outputState.speedMetersPerSecond);
-      // SmartDashboard.putNumber("DRIVETRAIN WHEEL" + Integer.toString(i)+" OUTPUT (MPS)", outputState.speedMetersPerSecond);
+      SmartDashboard.putNumber("DRIVETRAIN WHEEL" + Integer.toString(i)+" OUTPUT (RPM)", (Units.metersPerSecondToMilesPerHour(outputState.speedMetersPerSecond) * 336)/3.88);
+      SmartDashboard.putNumber("ACTUAL DRIVETRAIN OUTPUT (RPM)", _wheels[i].getSpeed());
+      //Logger.recordOutput("ACTUAL DRIVETRAIN OUTPUT (RPM)", _wheels[i].getSpeed());
     }
    
   }
