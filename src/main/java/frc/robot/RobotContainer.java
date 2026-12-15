@@ -44,6 +44,7 @@ import frc.robot.commands.StickParameters.StickBParameters;
 import frc.robot.commands.AutonomousCommands.MidwayStuff.LeftMidwayGather;
 import frc.robot.commands.AutonomousCommands.MidwayStuff.RightMidwayGather;
 import frc.robot.commands.AutonomousCommands.MidwayStuff.TestRightMiday;
+import frc.robot.commands.AutonomousCommands.StraightLineDrive;
 import frc.robot.commands.AutonomousCommands.StraightLineDrivePlus;
 import frc.robot.commands.AutonomousCommands.MIdwaybutBetter.DoubleLeftSwipe;
 import frc.robot.commands.AutonomousCommands.MIdwaybutBetter.DoubleRIghtSwipe;
@@ -71,8 +72,8 @@ public class RobotContainer {
   private final VisionServer m_visionServer = new VisionServer(VisionServerConstants.NumberOfCameras, RebuiltAprilTags.Tags.length);
   private final AprilTagFilter m_aprilTagFilter = new AprilTagFilter(RebuiltAprilTags.Tags, () -> DriverStation.getAlliance());
 
-  private final IBotSelector m_selectedBot = new MainBot();
-  // private final IBotSelector m_selectedBot = new SummerBot();
+  //private final IBotSelector m_selectedBot = new MainBot();
+   private final IBotSelector m_selectedBot = new SummerBot();
 
  private final SendableChooser<Command> m_autonChooser = new SendableChooser<>();
 
@@ -209,7 +210,8 @@ public class RobotContainer {
      m_xboxController0.povUp().whileTrue(new RotShakes(0.3, true, m_drive, m_magazine));// Tower
 
     // m_xboxController0.a().whileTrue(new ShooterCalculationAimCommand(35, ShooterConstants.muzzleToRimHeight_in, ShooterConstants.hubRimToCenter_in, 36, m_xboxController0, m_shooter));
-    m_xboxController0.a().whileTrue(new RevShooter( 150, 70, m_shooter, m_xboxController0));//rev hub //previously 180 for launch speed //TODO addvibration last priority split rev and fire 
+    m_xboxController0.a().onTrue(new StraightLineDrive(m_drive, 0.0, Math.PI * 3.88, m_wheels, m_gyro, true));
+    //m_xboxController0.a().whileTrue(new RevShooter( 150, 70, m_shooter, m_xboxController0));//rev hub //previously 180 for launch speed //TODO addvibration last priority split rev and fire 
     m_xboxController0.x().whileTrue(new RevShooter(190, 65, m_shooter, m_xboxController0));//rev bump //used to be 200
     // m_xboxController0.x().onTrue(new IntakeRetract(m_intake));
     m_xboxController0.y().whileTrue(new ShooterCalculationAimCommand(141, ShooterConstants.muzzleToRimHeight_in, ShooterConstants.hubRimToCenter_in, 27, m_xboxController0, m_shooter)); // target difference previously 100, height above rim og = 24
@@ -236,8 +238,8 @@ public class RobotContainer {
   }
 
   private void configureFlightController() {
-    new Trigger(() -> m_flightController0.getRawButton(SpektrumFlightController.Button.kReset.value))
-        .onTrue(new ResetGyro(m_gyro));
+    //new Trigger(() -> m_flightController0.getRawButton(SpektrumFlightController.Button.kReset.value))
+       // .onTrue(new ResetGyro(m_gyro));
     new Trigger(() -> m_flightController0.getRawButton(SpektrumFlightController.Button.kSelectPress.value))
         .onTrue(Commands.runOnce(() -> m_stickCommand.lockWheels()));
   }
