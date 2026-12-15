@@ -50,6 +50,7 @@ import frc.robot.commands.StickParameters.StickBParameters;
 import frc.robot.commands.AutonomousCommands.MidwayStuff.LeftMidwayGather;
 import frc.robot.commands.AutonomousCommands.MidwayStuff.RightMidwayGather;
 import frc.robot.commands.AutonomousCommands.MidwayStuff.TestRightMiday;
+import frc.robot.commands.AutonomousCommands.AimAtBestTagCommand;
 import frc.robot.commands.AutonomousCommands.StraightLineDrivePlus;
 import frc.robot.commands.AutonomousCommands.MIdwaybutBetter.DoubleRIghtSwipe;
 import frc.robot.commands.AutonomousCommands.MIdwaybutBetter.HALFswipeRIGHT;
@@ -218,7 +219,8 @@ public class RobotContainer {
      m_xboxController0.povUp().whileTrue(new RotShakes(0.3, true, m_drive, m_magazine));// Tower
 
     // m_xboxController0.a().whileTrue(new ShooterCalculationAimCommand(35, ShooterConstants.muzzleToRimHeight_in, ShooterConstants.hubRimToCenter_in, 36, m_xboxController0, m_shooter));
-    m_xboxController0.a().whileTrue(new RevShooter( 180, 70, m_shooter, m_xboxController0));//rev hub //TODO addvibration last priority split rev and fire 
+    // m_xboxController0.a().whileTrue(new RevShooter( 180, 70, m_shooter, m_xboxController0));//rev hub //TODO addvibration last priority split rev and fire 
+    m_xboxController0.a().whileTrue(new AimAtBestTagCommand(m_PhotonVisionServer, m_gyro, m_drive));
     m_xboxController0.x().whileTrue(new RevShooter(200, 65, m_shooter, m_xboxController0));//rev bump
     // m_xboxController0.x().onTrue(new IntakeRetract(m_intake));
     m_xboxController0.y().whileTrue(new ShooterCalculationAimCommand(100, ShooterConstants.muzzleToRimHeight_in, ShooterConstants.hubRimToCenter_in, 24, m_xboxController0, m_shooter));

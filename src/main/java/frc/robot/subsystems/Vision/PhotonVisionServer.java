@@ -1,6 +1,9 @@
 package frc.robot.subsystems.Vision;
 
+import java.util.Optional;
+
 import org.photonvision.PhotonCamera;
+import org.photonvision.targeting.MultiTargetPNPResult;
 import org.photonvision.targeting.PhotonPipelineResult;
 import org.photonvision.targeting.PhotonTrackedTarget;
 
@@ -42,14 +45,32 @@ public class PhotonVisionServer extends SubsystemBase implements IVision {
        
     }
 
-    public void getBestTarget(PhotonPipelineResult result) {
-        if (result.hasTargets()) {
-            PhotonTrackedTarget bestTarget = result.getBestTarget();
+    public PhotonTrackedTarget  getBestTarget() {
+        PhotonPipelineResult results = camera.getLatestResult();
+
+        if (results.hasTargets()) {
+            PhotonTrackedTarget bestTarget = results.getBestTarget();
             tagID = bestTarget.getFiducialId();
             taginfomationTosmartDashboardString = bestTarget.toString();
+            SmartDashboard.putNumber("bestTarget ID:",tagID);
+            // You can also get other information about the target here
+            return bestTarget;
+
+        }
+
+        return null;
+    }
+    public Optional<MultiTargetPNPResult> getMultiTag(PhotonPipelineResult result ) {
+        if (result.hasTargets()) {
+            Optional<MultiTargetPNPResult> multiTag = result.getMultiTagResult();
+            return multiTag;
+
             // You can also get other information about the target here
         }
-    }    
+                return null;
+    }
+
+    
 
 
     public void calculatePosition(PhotonTrackedTarget target) {
@@ -64,23 +85,26 @@ public class PhotonVisionServer extends SubsystemBase implements IVision {
     public void periodic() {
         // This method will be called once per scheduler run
         PhotonPipelineResult results = camera.getLatestResult();
-        boolean hasTargets = results.hasTargets(); // returns none if no targets 
-        SmartDashboard.putBoolean("Has Targets vision photon", hasTargets);
-        if (hasTargets) {
-            PhotonTrackedTarget bestTarget = results.getBestTarget();
-            var multiTag = results.getMultiTagResult();
+        if (results != null){
+            boolean hasTargets = results.hasTargets(); // returns none if no targets 
+            SmartDashboard.putBoolean("Has Targets vision photon", hasTargets);
+            if (hasTargets) {
+                PhotonTrackedTarget bestTarget = results.getBestTarget();
+            //var multiTag = results.getMultiTagResult();
             // tagID = bestTarget.getFiducialId();
-            taginfomationTosmartDashboardString = multiTag.toString();
+            //taginfomationTosmartDashboardString = multiTag.toString();
             // System.out.print(bestTarget);
         // // if (!hasTargets) {
         // //     return;
-            SmartDashboard.putNumber("atagID Photon", tagID);
-            System.out.println(taginfomationTosmartDashboardString);
-            // m_controller.setRumble(RumbleType.kBothRumble, .6);
+            // SmartDashboard.putNumber("atagID Photon", tagID);
+            // if (taginfomationTosmartDashboardString != null) {
+            //     System.out.println(taginfomationTosmartDashboardString);
+            // }// m_controller.setRumble(RumbleType.kBothRumble, .6);
     
   
 
-        }    
+            }  
+        }  
             
 
 
