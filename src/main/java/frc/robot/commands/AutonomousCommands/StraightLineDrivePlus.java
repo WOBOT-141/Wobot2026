@@ -150,13 +150,13 @@ public class StraightLineDrivePlus extends Command {
     SmartDashboard.putNumber("Heading Correction", headingCorrection);
     SmartDashboard.putNumber("Final Speed", speed);
 
-    m_drivetrain.driveWithGyro(m_translationAngle, profileVelocity, headingCorrection); //speed
+    m_drivetrain.driveWithGyro(m_translationAngle, profileVelocity, headingCorrection, false); //speed
   }
 
   @Override
   public void end(boolean interrupted) {
     System.out.println("DONE !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
-    m_drivetrain.driveWithGyro(0, 0, 0);
+    m_drivetrain.driveWithGyro(0, 0, 0, false);
   }
 
   @Override

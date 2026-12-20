@@ -4,11 +4,11 @@
 
 package frc.robot;
 
+import edu.wpi.first.math.geometry.Translation2d;
+
 /** Add your docs here. */
 public interface IBotSelector {
     String getName();
-
-    double getDistToFront();
     
     double getfrontLeftOffset();
 
@@ -18,21 +18,13 @@ public interface IBotSelector {
 
     double getfrontRightOffset();
 
-    double getfrontLeftLocationX();
+    Translation2d getfrontLeftLocation();
 
-    double getfrontLeftLocationY();
+    Translation2d getfrontRightLocation();
 
-    double getbackLeftLocationX();
+    Translation2d getbackLeftLocation();
 
-    double getbackLeftLocationY();
-
-    double getfrontRightLocationX();
-
-    double getfrontRightLocationY();
-
-    double getbackRightLocationX();
-
-    double getbackRightLocationY();
+    Translation2d getbackRightLocation();
 
     double getCameraOffset();
 

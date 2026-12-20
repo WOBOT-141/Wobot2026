@@ -4,19 +4,15 @@
 
 package frc.robot.subsystems;
 
-import static edu.wpi.first.units.Units.Amp;
 import static edu.wpi.first.units.Units.Second;
-
-import java.util.concurrent.TimeUnit;
 
 import com.ctre.phoenix6.configs.MagnetSensorConfigs;
 import com.ctre.phoenix6.hardware.CANcoder;
-
-import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.PersistMode;
-import com.revrobotics.ResetMode;
 import com.revrobotics.RelativeEncoder;
+import com.revrobotics.ResetMode;
 import com.revrobotics.spark.ClosedLoopSlot;
+import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
@@ -25,17 +21,14 @@ import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.math.util.Units;
-import edu.wpi.first.units.VoltageUnit;
-import edu.wpi.first.units.measure.Velocity;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants.CANIdConstants;
-import frc.robot.IBotSelector;
 import frc.robot.Constants.WheelConstants;
 
 public class SwerveModule extends SubsystemBase {
@@ -49,8 +42,7 @@ public class SwerveModule extends SubsystemBase {
   private final CANcoder _cancoder;
   private final RelativeEncoder _wheelDriveEncoder;
 
-  private double _xPos;
-  private double _yPos;
+  private Translation2d _wheelPos;
   private double m_encoderOffset_rot;
 
   private int steerMotorID;
@@ -61,12 +53,10 @@ public class SwerveModule extends SubsystemBase {
   private double maxAmpsFR_amp = 0;
 
   /** Creates a new Wheel. */
-  public SwerveModule(int steerId, int driveId, int cancoderId, double absoluteOffset_deg, double xPosition,
-      double yPosition, double driveRotationsPerInch) {
+  public SwerveModule(int steerId, int driveId, int cancoderId, double absoluteOffset_deg, Translation2d position, double driveRotationsPerInch) {
     steerMotorID = steerId;
     driveMotorID = driveId;
-    _xPos = xPosition;
-    _yPos = yPosition;
+    _wheelPos = position;
     m_encoderOffset_rot = absoluteOffset_deg;
 
     _cancoder = new CANcoder(cancoderId);
@@ -141,25 +131,23 @@ public class SwerveModule extends SubsystemBase {
   public double getEncoderOffset_deg() {
     return m_encoderOffset_rot;
   }
-
-  public double get_xPos() {
-    return _xPos;
-  }
-
-  public double get_yPos() {
-    return _yPos;
-  }
+  
 
   public void setEncoderOffset(double m_encoderOffset_rot) {
     this.m_encoderOffset_rot = m_encoderOffset_rot;
   }
 
-  public void set_xPos(double _xPos) {
-    this._xPos = _xPos;
+  public void set_Pos(Translation2d _Pos) {
+    this._wheelPos = _Pos;
   }
+  
 
-  public void set_yPos(double _yPos) {
-    this._yPos = _yPos;
+  public double get_xPos() {
+    return _wheelPos.getX();
+  }
+  
+  public double get_yPos() {
+    return _wheelPos.getY();
   }
 
   public void setSpeed(double speed) {
@@ -191,9 +179,10 @@ public class SwerveModule extends SubsystemBase {
   }
 
   public void goToLockPosition() {
-    if (_xPos * _yPos > 0) { // front right and back left
+    double quartantFinder = _wheelPos.getX() * _wheelPos.getY(); //idk what to name
+    if (quartantFinder > 0) { // front right and back left
       setAngle(135);
-    } else if (_xPos * _yPos < 0) { // front left and back right
+    } else if (quartantFinder < 0) { // front left and back right
       setAngle(225);
     }
   }
@@ -210,6 +199,13 @@ public class SwerveModule extends SubsystemBase {
   public double getAbsoluteEncoderAngle_deg() {
     double startAngle_rot = _cancoder.getAbsolutePosition().getValueAsDouble();
     return (startAngle_rot - m_encoderOffset_rot) * 360;
+  }
+
+  public Rotation2d getAbsEncoderAngle_deg() {
+     double startAngle_rot = _cancoder.getAbsolutePosition().getValueAsDouble();
+     startAngle_rot = (startAngle_rot - m_encoderOffset_rot) * 360;
+     Rotation2d startAngle_rot2D = new Rotation2d(startAngle_rot);
+     return startAngle_rot2D;
   }
 
   public double getEncoderDistance() {

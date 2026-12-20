@@ -4,6 +4,9 @@
 
 package frc.robot;
 
+import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.util.Units;
+
 /** Add your docs here. */
 public class SummerBot implements IBotSelector {
     double frontLeftOffset;
@@ -32,14 +35,14 @@ public class SummerBot implements IBotSelector {
         frontRightOffset = 0.008301; // 11
         backRightOffset = 0.088867; // 12 
 
-        backLeftLocationX = -18.25;
-        backLeftLocationY = 18.25;
-        backRightLocationX = -18.25;
-        backRightLocationY = -18.25;
-        frontLeftLocationX = 18.25;
-        frontLeftLocationY = 18.25;
-        frontRightLocationX = 18.25;
-        frontRightLocationY = -18.25;
+        backLeftLocationX = Units.inchesToMeters(-18.25);
+        backLeftLocationY = Units.inchesToMeters(18.25);
+        backRightLocationX = Units.inchesToMeters(-18.25);
+        backRightLocationY = Units.inchesToMeters(-18.25);
+        frontLeftLocationX = Units.inchesToMeters(18.25);
+        frontLeftLocationY = Units.inchesToMeters(18.25);
+        frontRightLocationX = Units.inchesToMeters(18.25);
+        frontRightLocationY = Units.inchesToMeters(-18.25);
         
         // backLeftOffset = 0.444092; // 9
         // backRightOffset = 0.174316; // 10
@@ -69,51 +72,30 @@ public class SummerBot implements IBotSelector {
     public double getfrontRightOffset() {
         return frontRightOffset;
     }
-
+    
     @Override
-    public double getfrontLeftLocationX() {
-        return frontLeftLocationX;
+    public Translation2d getfrontLeftLocation() {
+        Translation2d location = new Translation2d(frontLeftLocationX, frontLeftLocationY);
+        return location;
     }
 
     @Override
-    public double getfrontLeftLocationY() {
-        return frontLeftLocationY;
+    public Translation2d getfrontRightLocation() {
+        Translation2d location = new Translation2d(frontRightLocationX, frontRightLocationY);
+        return location;
     }
 
     @Override
-    public double getbackLeftLocationX() {
-        return backLeftLocationX;
+    public Translation2d getbackLeftLocation() {
+        Translation2d location = new Translation2d(backLeftLocationX, backLeftLocationY);
+        return location;
     }
 
     @Override
-    public double getbackLeftLocationY() {
-        return backLeftLocationY;
-    }
-
-    @Override
-    public double getfrontRightLocationX() {
-        return frontRightLocationX;
-    }
-
-    @Override
-    public double getfrontRightLocationY() {
-        return frontRightLocationY;
-    }
-
-    @Override
-    public double getbackRightLocationX() {
-        return backRightLocationX;
-    }
-
-    @Override
-    public double getbackRightLocationY() {
-        return backRightLocationY;
-    }
-
-    @Override
-    public double getDistToFront() {
-        return distToFront;
-    }
+    public Translation2d getbackRightLocation() {
+        Translation2d location = new Translation2d(backRightLocationX, backRightLocationY);
+        return location;
+    } 
 
     @Override
     public String getName() {

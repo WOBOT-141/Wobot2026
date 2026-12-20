@@ -4,7 +4,7 @@
 
 package frc.robot;
 
-import edu.wpi.first.math.util.Units;
+import edu.wpi.first.math.geometry.Translation2d;
 
 /** Add your docs here. */
 public class MainBot implements IBotSelector {
@@ -66,51 +66,31 @@ public class MainBot implements IBotSelector {
     public double getfrontRightOffset() {
         return frontRightOffset;
     }
-
+    
     @Override
-    public double getfrontLeftLocationX() {
-        return frontLeftLocationX;
+    public Translation2d getfrontLeftLocation() {
+        Translation2d location = new Translation2d(frontLeftLocationX, frontLeftLocationY);
+        return location;
     }
 
     @Override
-    public double getfrontLeftLocationY() {
-        return frontLeftLocationY;
+    public Translation2d getfrontRightLocation() {
+        Translation2d location = new Translation2d(frontRightLocationX, frontRightLocationY);
+        return location;
     }
 
     @Override
-    public double getbackLeftLocationX() {
-        return backLeftLocationX;
+    public Translation2d getbackLeftLocation() {
+        Translation2d location = new Translation2d(backLeftLocationX, backLeftLocationY);
+        return location;
     }
 
     @Override
-    public double getbackLeftLocationY() {
-        return backLeftLocationY;
-    }
+    public Translation2d getbackRightLocation() {
+        Translation2d location = new Translation2d(backRightLocationX, backRightLocationY);
+        return location;
+    } 
 
-    @Override
-    public double getfrontRightLocationX() {
-        return frontRightLocationX;
-    }
-
-    @Override
-    public double getfrontRightLocationY() {
-        return frontRightLocationY;
-    }
-
-    @Override
-    public double getbackRightLocationX() {
-        return backRightLocationX;
-    }
-
-    @Override
-    public double getbackRightLocationY() {
-        return backRightLocationY;
-    }
-
-    @Override
-    public double getDistToFront() {
-        return distToFront;
-    }
 
     @Override
     public String getName() {

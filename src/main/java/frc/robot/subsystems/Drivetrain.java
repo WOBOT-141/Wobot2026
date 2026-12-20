@@ -1,23 +1,37 @@
 package frc.robot.subsystems;
 
-import edu.wpi.first.math.geometry.Rotation2d;
+import org.littletonrobotics.junction.AutoLogOutput;
+
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.lib.XYVector;
+import frc.robot.Constants.DriveConstants;
 
 public class Drivetrain extends SubsystemBase {
 
   private SwerveModule[] _wheels;
+  private SwerveDriveKinematics m_kinematics;
   private IGyro m_gyro;
-  private double restAngle_deg;
   private boolean m_isTipping = false;
   private boolean m_climbing = false;
   private double m_tipMagnitude;
   private double m_tipDirection_deg;
   private double m_tipThreshold = 10;
+  private ChassisSpeeds speeds;
+  SwerveModuleState[] setpointStates;
 
-  public Drivetrain(SwerveModule[] wheels, IGyro gyro) {
+  @AutoLogOutput
+  SwerveModuleState[] swerveStatesArray;
+
+  StructArrayPublisher<SwerveModuleState> arrayPublisher = NetworkTableInstance.getDefault()
+      .getStructArrayTopic("swerveModuleState", SwerveModuleState.struct).publish();
+
+  public Drivetrain(SwerveModule[] wheels, SwerveDriveKinematics kinematics, IGyro gyro) {
+    m_kinematics = kinematics;
     _wheels = wheels;
     m_gyro = gyro;
   }
@@ -26,35 +40,21 @@ public class Drivetrain extends SubsystemBase {
     m_climbing = climb;
   }
 
-  public void driveWithoutGyro(double translationAngle_deg, double translationSpeed_perc, double rotationalSpeed_perc) {
-    driveWithoutGyro(translationAngle_deg, translationSpeed_perc, rotationalSpeed_perc, 0, 0, false);
-  }
-
-  public void driveWithoutGyro(double translationAngle_deg, double translationSpeed_perc, double rotationalSpeed_perc,
-      double rotX, double rotY, boolean fromSticks) {
+  public void driveWithGyro(double translationAngle_deg, double translationSpeed_perc, double rotationalSpeed_perc,
+      boolean fromSticks) {
+    double m_translationAngle_deg = translationAngle_deg - m_gyro.getRealGyroAngle();
     if (m_isTipping && !m_climbing) {
-      translationAngle_deg = m_tipDirection_deg;
+      m_translationAngle_deg = m_tipDirection_deg;
       translationSpeed_perc = m_tipMagnitude / (m_tipThreshold * 2);
       rotationalSpeed_perc = 0;
-      rotX = 0;
-      rotY = 0;
     }
-    SmartDashboard.putNumber("translationAngle", translationAngle_deg);
 
-    // SmartDashboard.putNumber("translation Speed", translationSpeed_perc);
-    // SmartDashboard.putNumber("translation Angle", translationAngle_deg);
-    // SmartDashboard.putNumber("Rotational Speed", rotationalSpeed_perc);
-
-    if (failedNaNcheck(translationAngle_deg, translationSpeed_perc, rotationalSpeed_perc))
+    if (failedNaNcheck(m_translationAngle_deg, translationSpeed_perc, rotationalSpeed_perc))
       return;
-
-    double rotationalCenterX = rotX;
-    double rotationalCenterY = rotY;
-    double[] calcWheelAngle_deg = new double[_wheels.length];
-    double[] calcWheelSpeed_perc = new double[_wheels.length];
+      
     double normalizingFactor = 1;
 
-    if (translationAngle_deg == 0 && translationSpeed_perc == 0 && rotationalSpeed_perc == 0) {
+    if (m_translationAngle_deg == 0 && translationSpeed_perc == 0 && rotationalSpeed_perc == 0) {
       for (int i = 0; i < _wheels.length; ++i) {
         _wheels[i].cancelMovement();
       }
@@ -66,90 +66,47 @@ public class Drivetrain extends SubsystemBase {
       double wheelX = _wheels[i].get_xPos();
       double wheelY = _wheels[i].get_yPos();
 
-      double deltaX = wheelX - rotationalCenterX;
-      double deltaY = wheelY - rotationalCenterY;
+      XYVector translationVector = getTranslationVector(translationSpeed_perc, m_translationAngle_deg);
+      double rotationAngle = getRotationAngle(wheelY, wheelY, m_translationAngle_deg, rotationalSpeed_perc);
+      XYVector rotationVector = getRotationVector(rotationAngle, rotationalSpeed_perc, wheelX, wheelY);
+      XYVector resultXY = new XYVector(translationVector.X + rotationVector.X, translationVector.Y + rotationVector.Y);
 
-      XYVector translationVector = getTranslationVector(translationSpeed_perc, translationAngle_deg);
-      double rotationAngle = getRotationAngle(deltaX, deltaY, translationAngle_deg, rotationalSpeed_perc);
-      XYVector rotationVector = getRotationVector(rotationAngle, rotationalSpeed_perc, deltaX, deltaY);
-      XYVector resultXY = new XYVector(translationVector.Y + rotationVector.Y, translationVector.X + rotationVector.X);
-      
-
-      double resultSpeed_perc = Math.sqrt(Math.pow(resultXY.Y, 2) + Math.pow(resultXY.X, 2)); //This number also changes robot speed
-
-      double resultAngle_deg = getResultAngle(resultXY);
-
-      calcWheelAngle_deg[i] = resultAngle_deg;
-      calcWheelSpeed_perc[i] = resultSpeed_perc;
+      double resultSpeed_perc = Math.sqrt(Math.pow(resultXY.Y, 2) + Math.pow(resultXY.X, 2));
 
       // normalizing the vectors
       if (resultSpeed_perc > normalizingFactor) {
         normalizingFactor = resultSpeed_perc;
       }
-    }
 
-    for (int i = 0; i < _wheels.length; i++) {
+      double omegaRadiansPerSec = Math.PI * rotationalSpeed_perc; //Idk how to calculate this -- Basically how fast you want the robot to rotate
 
-      double translation = calcWheelSpeed_perc[i] / normalizingFactor;
-      if (fromSticks)
-        translation *= 1.5; //This number changes scaling (robot speed)
+      speeds = ChassisSpeeds.fromFieldRelativeSpeeds(
+          resultXY.X / normalizingFactor,
+          resultXY.Y / normalizingFactor,
+          omegaRadiansPerSec,
+          m_gyro.getRotationAs2d()
+      );
 
-      var inputState = new SwerveModuleState(translation,
-          Rotation2d.fromDegrees(calcWheelAngle_deg[i]));
-      var outputState = _wheels[i].bestAngle(inputState);
-      _wheels[i].setAngle(outputState.angle.getDegrees());
-      _wheels[i].setSpeed(outputState.speedMetersPerSecond);
+      setpointStates = m_kinematics.toSwerveModuleStates(speeds);
+      SwerveDriveKinematics.desaturateWheelSpeeds(setpointStates, DriveConstants.maxSpeedMetersPerSec);
     }
   }
 
-  public boolean failedNaNcheck(double translationAngle_deg, double translationSpeed_perc, double rotationalSpeed_perc) {
+  public boolean failedNaNcheck(double translationAngle_deg, double translationSpeed_perc,
+      double rotationalSpeed_perc) {
 
-    if (Double.isNaN(translationAngle_deg) || Double.isNaN(translationSpeed_perc) || Double.isNaN(rotationalSpeed_perc)) {
+    if (Double.isNaN(translationAngle_deg) || Double.isNaN(translationSpeed_perc)
+        || Double.isNaN(rotationalSpeed_perc)) {
       System.out.println("ERROR: A Drivetrain commanded value is NaN!!!");
-      System.out.printf("translationSpeed:%.3f  translationAngle:%.3f  rotationalSpeed:%.3f\n", translationSpeed_perc, translationAngle_deg, rotationalSpeed_perc);
-      
+      System.out.printf("translationSpeed:%.3f  translationAngle:%.3f  rotationalSpeed:%.3f\n", translationSpeed_perc,
+          translationAngle_deg, rotationalSpeed_perc);
+
       for (SwerveModule swerveModule : _wheels) {
         swerveModule.cancelMovement();
       }
       return true;
     }
     return false;
-  }
-
-  public void driveWithGyro(double translationAngle_deg, double translationSpeed_perc, double rotationalSpeed_perc,
-      double rotX, double rotY, boolean fromSticks) {
-    // Field-oriented adjustment
-    translationAngle_deg -= m_gyro.getRealGyroAngle();
-    driveWithoutGyro(translationAngle_deg, translationSpeed_perc, rotationalSpeed_perc, rotX, rotY, fromSticks);
-  }
-
-  public void driveWithGyro(double translationAngle_deg, double translationSpeed_perc, double rotationalSpeed_perc,
-      double rotX, double rotY) {
-    // Field-oriented adjustment
-    translationAngle_deg -= m_gyro.getRealGyroAngle();
-    driveWithoutGyro(translationAngle_deg, translationSpeed_perc, rotationalSpeed_perc, rotX, rotY, false);
-  }
-
-  public void driveWithGyro(double translationAngle_deg, double translationSpeed_perc, double rotationalSpeed_perc) {
-    translationAngle_deg -= m_gyro.getRealGyroAngle();
-    driveWithoutGyro(translationAngle_deg, translationSpeed_perc, rotationalSpeed_perc);
-  }
-
-  // Temp command for testing
-  public void goDistance(double pos) {
-    for (int i = 0; i < _wheels.length; i++) {
-      _wheels[i].setPos(pos);
-    }
-  }
-
-  public double getResultAngle(XYVector resultXY) {
-    double resultAngle_deg = Math.toDegrees(Math.atan2(resultXY.X, resultXY.Y));
-    if (resultXY.Y == 0 && resultXY.X == 0) {
-      resultAngle_deg = restAngle_deg;
-    } else {
-      restAngle_deg = resultAngle_deg;
-    }
-    return resultAngle_deg;
   }
 
   public XYVector getRotationVector(double rotationAngle_deg, double rotationalSpeed_perc, double deltaX,
@@ -189,7 +146,8 @@ public class Drivetrain extends SubsystemBase {
       // should be the translation angle
       alpha = translationAngle_deg;
     } else {
-      // Otherwise use atan2 of delta X and delta Y to find angle -- Uses this for current drivetrain
+      // Otherwise use atan2 of delta X and delta Y to find angle -- Uses this for
+      // current drivetrain
       alpha = Math.toDegrees(Math.atan2(deltaY, deltaX));
     }
 
@@ -207,43 +165,16 @@ public class Drivetrain extends SubsystemBase {
   @Override
   public void periodic() {
     // This method will be called once per scheduler run
+    arrayPublisher.set(setpointStates); //Debugging
   }
 
   public void stopMotors() {
-    driveWithoutGyro(0, 0, 0);
+    driveWithGyro(0, 0, 0, false);
   }
 
   public void lockWheels() {
     for (int i = 0; i < _wheels.length; i++) {
       _wheels[i].goToLockPosition();
-    }
-  }
-
-  public SwerveModule[] getWheels() {
-    return _wheels;
-  }
-
-  public void sysIdQuasistaticForward() {
-    for (int i = 0; i < _wheels.length; i++) {
-      _wheels[i].sysIdQuasistaticForward();
-    }
-  }
-
-  public void sysIdQuasistaticReverse() {
-    for (int i = 0; i < _wheels.length; i++) {
-      _wheels[i].sysIdQuasistaticReverse();
-    }
-  }
-
-  public void sysIdDynamicForward() {
-    for (int i = 0; i < _wheels.length; i++) {
-      _wheels[i].sysIdDynamicForward();
-    }
-  }
-
-  public void sysIdDynamicReverse() {
-    for (int i = 0; i < _wheels.length; i++) {
-      _wheels[i].sysIdDynamicReverse();
     }
   }
 }

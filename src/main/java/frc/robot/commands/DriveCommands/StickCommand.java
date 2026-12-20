@@ -32,7 +32,6 @@ public class StickCommand extends Command {
   private final SlewRateLimiter m_rampRate = new SlewRateLimiter(1.0);
 
   private double m_lastTranslationAngle_deg = 0.0;
-  private boolean m_isRotateCenter = false;
   private boolean m_lockdown = false;
   private Optional<Double> m_altCommandedRotation_perc = Optional.empty();
 
@@ -88,7 +87,7 @@ public class StickCommand extends Command {
       if (m_altCommandedRotation_perc.isEmpty() || m_altCommandedRotation_perc.get().isNaN()) {
         // Maintain last heading when the sticks are at 0, the wheels aren't being locked, and there is no commanded rotation.
         m_rampRate.reset(0);
-        m_drive.driveWithGyro(m_lastTranslationAngle_deg, 0.0, 0.0);
+        m_drive.driveWithGyro(m_lastTranslationAngle_deg, 0.0, 0.0, true);
         return;
       }
     } else {
@@ -114,16 +113,12 @@ public class StickCommand extends Command {
     rotationalMagnitude_perc = Math.max(-1, Math.min(1.0, rotationalMagnitude_perc));
 
     /* ---------------- Drive ---------------- */
-    double xDist = m_isRotateCenter
-        ? m_selectedBot.getDistToFront()
-        : 0.0;
 
     m_drive.driveWithGyro(
         translationAngle_deg,
         translationMagnitude_perc,
         rotationalMagnitude_perc,
-        xDist,
-        0.0);
+        true);
 
     m_lastTranslationAngle_deg = translationAngle_deg;
   }
@@ -166,11 +161,6 @@ public class StickCommand extends Command {
   }
 
 
-  public void setFrontDrive(boolean isTrue) {
-    m_isRotateCenter = isTrue;
-  }
-
-
   public void setAlternateRotation(Optional<Double> altRotation_perc) {
     m_altCommandedRotation_perc = altRotation_perc;
   }
@@ -190,7 +180,7 @@ public class StickCommand extends Command {
 
   @Override
   public void end(boolean interrupted) {
-    m_drive.driveWithGyro(m_lastTranslationAngle_deg, 0.0, 0.0);
+    m_drive.driveWithGyro(m_lastTranslationAngle_deg, 0.0, 0.0, true);
   }
 
   @Override

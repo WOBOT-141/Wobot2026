@@ -40,7 +40,7 @@ public class LeftHalfMidwayGather extends SequentialCommandGroup {
     StraightLineDrive drive_back_to_line_up_with_ramp = new StraightLineDrive(drivetrain, 180, 50, wheels, gyro, false);
     StraightLineDrive drive_back_in_to_alliance_zone = new StraightLineDrive(drivetrain, 90, 178, wheels, gyro, false);
     StraightLineDrivePlus drive_back_to_center = new StraightLineDrivePlus(drivetrain, -90, 180, -60, wheels, gyro, 0.9);
-    Command drive_for_tag = Commands.runEnd(() -> drivetrain.driveWithoutGyro(0,-0.1,0),() -> drivetrain.driveWithoutGyro(0,0,0)).withTimeout(0.5);
+    Command drive_for_tag = Commands.runEnd(() -> drivetrain.driveWithGyro(0,-0.1,0, false),() -> drivetrain.driveWithGyro(0,0,0, false)).withTimeout(0.5);
     addCommands(
         new HoodResetter(shooter, gyro)
             .andThen(

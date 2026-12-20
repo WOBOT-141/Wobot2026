@@ -1,16 +1,39 @@
 package frc.robot;
 
+import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.Joystick;
+import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-
 import frc.lib.SpektrumFlightController;
+import frc.robot.Constants.IntakeConstants;
+import frc.robot.Constants.ShooterConstants;
+import frc.robot.Constants.VisionServerConstants;
+import frc.robot.commands.AimAtSpecificTag;
+import frc.robot.commands.ShooterCalculationAimCommand;
+import frc.robot.commands.StopRobot;
+import frc.robot.commands.AutonomousCommands.MIdwaybutBetter.DoubleLeftSwipe;
+import frc.robot.commands.AutonomousCommands.MIdwaybutBetter.DoubleRIghtSwipe;
+import frc.robot.commands.AutonomousCommands.MidwayStuff.LeftHalfMidwayGather;
+import frc.robot.commands.AutonomousCommands.MidwayStuff.LeftMidwayGather;
+import frc.robot.commands.AutonomousCommands.MidwayStuff.RightHalfMidwayGather;
+import frc.robot.commands.AutonomousCommands.MidwayStuff.RightMidwayGather;
+import frc.robot.commands.AutonomousCommands.MoreBasicAutons.DoNothing;
+import frc.robot.commands.AutonomousCommands.MoreBasicAutons.SitShots;
+import frc.robot.commands.DriveCommands.ResetGyro;
+import frc.robot.commands.DriveCommands.StickCommand;
+import frc.robot.commands.IntakeCommands.DoubleButtonIntakeRunCommand;
+import frc.robot.commands.IntakeCommands.IntakeExtend;
+import frc.robot.commands.IntakeCommands.IntakeJams;
+import frc.robot.commands.ShooterCommands.MagazineAndLock;
+import frc.robot.commands.ShooterCommands.RevShooter;
+import frc.robot.commands.ShooterCommands.RotShakes;
+import frc.robot.commands.ShooterCommands.SendHoodToHome;
+import frc.robot.commands.StickParameters.StickBParameters;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.IGyro;
 import frc.robot.subsystems.Intake;
@@ -21,42 +44,12 @@ import frc.robot.subsystems.SwerveModule;
 import frc.robot.subsystems.Vision.VisionServer;
 import frc.robot.subsystems.Vision.AprilTags.AprilTagFilter;
 import frc.robot.subsystems.Vision.AprilTags.RebuiltAprilTags;
-import frc.robot.Constants.VisionServerConstants;
-import frc.robot.Constants.IntakeConstants;
-import frc.robot.Constants.ShooterConstants;
-import frc.robot.commands.AimAtSpecificTag;
-import frc.robot.commands.ShooterCalculationAimCommand;
-import frc.robot.commands.StopRobot;
-import frc.robot.commands.AutonomousCommands.MoreBasicAutons.DoNothing;
-import frc.robot.commands.DriveCommands.ResetGyro;
-import frc.robot.commands.DriveCommands.StickCommand;
-import frc.robot.commands.IntakeCommands.DoubleButtonIntakeRunCommand;
-import frc.robot.commands.IntakeCommands.IntakeExtend;
-import frc.robot.commands.IntakeCommands.IntakeJams;
-import frc.robot.commands.IntakeCommands.IntakeRetract;
-import frc.robot.commands.ShooterCommands.RevShooter;
-import frc.robot.commands.ShooterCommands.SendHoodToHome;
-import frc.robot.commands.ShooterCommands.MagazineAndLock;
-import frc.robot.commands.IntakeCommands.RunUntilCurrentLimit;
-import frc.robot.commands.ShooterCommands.RevShooter;
-import frc.robot.commands.ShooterCommands.RotShakes;
-import frc.robot.commands.StickParameters.StickBParameters;
-import frc.robot.commands.AutonomousCommands.MidwayStuff.LeftMidwayGather;
-import frc.robot.commands.AutonomousCommands.MidwayStuff.RightMidwayGather;
-import frc.robot.commands.AutonomousCommands.MidwayStuff.TestRightMiday;
-import frc.robot.commands.AutonomousCommands.StraightLineDrivePlus;
-import frc.robot.commands.AutonomousCommands.MIdwaybutBetter.DoubleLeftSwipe;
-import frc.robot.commands.AutonomousCommands.MIdwaybutBetter.DoubleRIghtSwipe;
-import frc.robot.commands.AutonomousCommands.MIdwaybutBetter.HALFswipeRIGHT;
-import frc.robot.commands.AutonomousCommands.MIdwaybutBetter.RRRightMidwayAuton;
-import frc.robot.commands.AutonomousCommands.MidwayStuff.LeftHalfMidwayGather;
-import frc.robot.commands.AutonomousCommands.MidwayStuff.RightHalfMidwayGather;
-import frc.robot.commands.AutonomousCommands.MoreBasicAutons.SitShots;
 
 public class RobotContainer {
 
   private final SwerveModule[] m_wheels;
   private final Drivetrain m_drive;
+  private final SwerveDriveKinematics m_kinematics;
   private final IGyro m_gyro = new NavxGyro();
   private final Shooter m_shooter = new Shooter();
   private final Intake m_intake = new Intake();
@@ -85,8 +78,7 @@ public class RobotContainer {
             Constants.CANIdConstants.frontLeftDriveMotorID,
             Constants.CANIdConstants.frontLeftEncoderid,
             m_selectedBot.getfrontLeftOffset(),
-            m_selectedBot.getfrontLeftLocationX(),
-            m_selectedBot.getfrontLeftLocationY(),
+            m_selectedBot.getfrontLeftLocation(),
             m_selectedBot.rotationsPerInch_rot()),
 
         new SwerveModule(
@@ -94,8 +86,7 @@ public class RobotContainer {
             Constants.CANIdConstants.frontRightDriveMotorID,
             Constants.CANIdConstants.frontRightEncoderid,
             m_selectedBot.getfrontRightOffset(),
-            m_selectedBot.getfrontRightLocationX(),
-            m_selectedBot.getfrontRightLocationY(),
+            m_selectedBot.getfrontRightLocation(),
             m_selectedBot.rotationsPerInch_rot()),
 
         new SwerveModule(
@@ -103,8 +94,7 @@ public class RobotContainer {
             Constants.CANIdConstants.backLeftDriveMotorID,
             Constants.CANIdConstants.backLeftEncoderid,
             m_selectedBot.getbackLeftOffset(),
-            m_selectedBot.getbackLeftLocationX(),
-            m_selectedBot.getbackLeftLocationY(),
+            m_selectedBot.getbackLeftLocation(),
             m_selectedBot.rotationsPerInch_rot()),
 
         new SwerveModule(
@@ -112,12 +102,18 @@ public class RobotContainer {
             Constants.CANIdConstants.backRightDriveMotorID,
             Constants.CANIdConstants.backRightEncoderid,
             m_selectedBot.getbackRightOffset(),
-            m_selectedBot.getbackRightLocationX(),
-            m_selectedBot.getbackRightLocationY(),
+            m_selectedBot.getbackRightLocation(),
             m_selectedBot.rotationsPerInch_rot())
     };
 
-    m_drive = new Drivetrain(m_wheels, m_gyro);
+    m_kinematics = new SwerveDriveKinematics(
+        m_selectedBot.getfrontLeftLocation(),
+        m_selectedBot.getfrontRightLocation(),
+        m_selectedBot.getbackLeftLocation(),
+        m_selectedBot.getbackRightLocation()
+    );
+
+    m_drive = new Drivetrain(m_wheels, m_kinematics, m_gyro);
 
     m_stickCommand = new StickCommand(
         m_drive,
@@ -159,20 +155,16 @@ public class RobotContainer {
   public void wheelSetup() {
 
     m_wheels[0].setEncoderOffset(m_selectedBot.getfrontLeftOffset());
-    m_wheels[0].set_xPos(m_selectedBot.getfrontLeftLocationX());
-    m_wheels[0].set_yPos(m_selectedBot.getfrontLeftLocationY());
+    m_wheels[0].set_Pos(m_selectedBot.getfrontLeftLocation());
 
     m_wheels[1].setEncoderOffset(m_selectedBot.getfrontRightOffset());
-    m_wheels[1].set_xPos(m_selectedBot.getfrontRightLocationX());
-    m_wheels[1].set_yPos(m_selectedBot.getfrontRightLocationY());
+    m_wheels[1].set_Pos(m_selectedBot.getfrontRightLocation());
 
     m_wheels[2].setEncoderOffset(m_selectedBot.getbackLeftOffset());
-    m_wheels[2].set_xPos(m_selectedBot.getbackLeftLocationX());
-    m_wheels[2].set_yPos(m_selectedBot.getbackLeftLocationY());
+    m_wheels[2].set_Pos(m_selectedBot.getbackLeftLocation());
 
     m_wheels[3].setEncoderOffset(m_selectedBot.getbackRightOffset());
-    m_wheels[3].set_xPos(m_selectedBot.getbackRightLocationX());
-    m_wheels[3].set_yPos(m_selectedBot.getbackRightLocationY());
+    m_wheels[3].set_Pos(m_selectedBot.getbackRightLocation());
 
     for (int i = 0; i < 4; i++) {
       m_wheels[i].settoZero();

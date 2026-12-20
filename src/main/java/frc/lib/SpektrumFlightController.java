@@ -4,7 +4,6 @@
 package frc.lib;
 
 import edu.wpi.first.hal.FRCNetComm.tResourceType;
-
 import edu.wpi.first.hal.HAL;
 import edu.wpi.first.wpilibj.GenericHID;
 import frc.robot.commands.StickParameters.AxisParameters;
@@ -91,6 +90,16 @@ public class SpektrumFlightController extends GenericHID {
     kUnknownAxis(6),
     kTopRightKnob(7);
 
+    // For keyboard testing purposes
+    // kRotateAxis(2), // E - R
+    // kThrottle(4),
+    // kLeftSlider(3),
+    // kDriveX(0), // W - S
+    // kDriveY(1), // A - D
+    // kRightSlider(5),
+    // kUnknownAxis(6),
+    // kTopRightKnob(7);
+
     public final int value;
 
     Axis(int value) {
@@ -172,7 +181,6 @@ public class SpektrumFlightController extends GenericHID {
    */
   public double getRotate() {
     double raw = getRawAxis(Axis.kRotateAxis.value);
-    raw *= -1;
     double corrected = getCorrectedAxisInput(raw, _stickParameters.getLeftXAxisParams());
     return applyStepDeadband(corrected, _stickParameters.getLeftXAxisParams().axisDeadband);
   }
@@ -207,7 +215,6 @@ public class SpektrumFlightController extends GenericHID {
    */
   public double getDriveY() {
     double raw = getRawAxis(Axis.kDriveY.value);
-    raw *= -1;
     double corrected = getCorrectedAxisInput(raw, _stickParameters.getRightYAxisParams());
     return applyStepDeadband(corrected, _stickParameters.getRightYAxisParams().axisDeadband);
   }
